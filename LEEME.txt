@@ -1,0 +1,51 @@
+SIMULADOR DE SUMO AUTONOMO EN LINEA - EQUIPO PRISMA
+===================================================
+
+ARCHIVOS
+- index.html: simulador completo.
+- config.js: URL y clave publica Publishable de Supabase.
+- LEEME.txt: estas instrucciones.
+
+MODOS DE JUEGO
+1. Modo local: una persona programa los dos robots en el mismo computador.
+2. Modo en linea: dos personas usan computadores o celulares diferentes.
+
+COMO JUGAR EN LINEA
+JUGADORA 1 - ROBOT VERDE
+1. Abre la pagina publicada en Netlify.
+2. Escribe su nombre.
+3. Pulsa "Crear sala".
+4. Comparte el codigo de seis caracteres.
+5. Programa el Robot 1.
+6. Cuando aparezca 2/2, prepara e inicia la ronda.
+
+JUGADORA 2 - ROBOT NARANJA
+1. Abre la misma direccion de Netlify.
+2. Escribe su nombre.
+3. Escribe el codigo de la sala.
+4. Pulsa "Unirse".
+5. Programa el Robot 2.
+6. La anfitriona inicia el combate.
+
+FUNCIONAMIENTO
+- El torneo tiene cuatro rondas y cuatro posiciones iniciales.
+- Cada jugadora modifica solamente su robot.
+- La anfitriona calcula la fisica y sincroniza la pelea para ambas pantallas.
+- Se sincronizan configuraciones, sensores, movimientos, marcador y campeon.
+- Si una jugadora sale, el combate se pausa.
+- La linea negra tiene prioridad: el robot frena, retrocede y gira hacia el interior.
+
+SUBIR A GITHUB
+Sube los tres archivos descomprimidos directamente al repositorio. index.html debe quedar en la raiz.
+
+CONECTAR CON NETLIFY
+- Build command: dejar vacio.
+- Publish directory: .
+
+SUPABASE
+El proyecto ya contiene la Project URL y la clave Publishable en config.js.
+No coloques claves sb_secret_ ni service_role en archivos publicos.
+En Supabase, Realtime debe permitir canales publicos.
+
+PRUEBA RECOMENDADA
+Abre la URL de Netlify en dos navegadores diferentes o en dos computadores. No pruebes las dos jugadoras en la misma pestana.

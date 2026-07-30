@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07111f" />
+  <title>Sumo Autónomo - Equipo PRISMA</title>
+  <style>
+    :root{
+      --bg:#06101d;--panel:#0d2035;--panel2:#132b46;--line:rgba(255,255,255,.13);
+      --text:#eff9ff;--muted:#9eb5c7;--green:#45e6b1;--orange:#ffb74b;
+      --blue:#58a7ff;--red:#ff5e70;--black:#020305;--yellow:#ffe35b;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(circle at 12% 8%,rgba(69,230,177,.15),transparent 30%),radial-gradient(circle at 88% 13%,rgba(255,183,75,.13),transparent 28%),linear-gradient(135deg,#030811,#091827 58%,#06101d)}
+    button,input,select{font:inherit}
+    button{touch-action:manipulation}
+    .welcome{position:fixed;z-index:100;inset:0;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at center,rgba(50,111,139,.28),transparent 36%),linear-gradient(145deg,#030811,#071827 55%,#06101d);transition:.6s opacity,.6s visibility}
+    .welcome.hidden{opacity:0;visibility:hidden;pointer-events:none}
+    .welcome-card{width:min(720px,94vw);text-align:center;border:1px solid rgba(255,255,255,.17);border-radius:30px;padding:clamp(25px,5vw,54px);background:rgba(7,20,35,.84);backdrop-filter:blur(16px);box-shadow:0 35px 100px rgba(0,0,0,.55);position:relative;overflow:hidden}
+    .welcome-card:before{content:"";position:absolute;width:240px;height:240px;border-radius:50%;left:-120px;top:-120px;background:rgba(69,230,177,.13)}
+    .welcome-card:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:-150px;bottom:-150px;background:rgba(255,183,75,.13)}
+    .prisma-mark{width:100px;height:100px;margin:0 auto 18px;display:grid;place-items:center;border-radius:28px;background:conic-gradient(from 30deg,var(--green),var(--blue),var(--orange),var(--green));color:#04121b;font-size:44px;font-weight:1000;box-shadow:0 0 55px rgba(69,230,177,.34);animation:float 2.8s ease-in-out infinite}
+    @keyframes float{50%{transform:translateY(-8px) rotate(3deg)}}
+    .welcome h1{font-size:clamp(38px,8vw,78px);letter-spacing:.08em;margin:0;line-height:.95}.welcome h2{font-size:clamp(19px,3.4vw,31px);margin:16px 0 8px;color:var(--green)}.welcome p{max-width:570px;margin:0 auto 24px;color:var(--muted);line-height:1.6}
+    .app{width:min(1600px,100%);margin:auto;padding:14px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 16px;margin-bottom:13px;border-radius:19px;border:1px solid var(--line);background:rgba(8,23,39,.86);backdrop-filter:blur(13px);box-shadow:0 18px 48px rgba(0,0,0,.28)}
+    .brand{display:flex;align-items:center;gap:12px}.logo{width:49px;height:49px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,var(--green),var(--blue));color:#04131c;font-size:22px;font-weight:1000}.brand h1{font-size:clamp(18px,2.1vw,29px);margin:0;line-height:1.04}.brand p{margin:4px 0 0;color:var(--muted);font-size:12px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.btn{border:0;border-radius:12px;padding:10px 14px;font-weight:900;cursor:pointer;color:#06121b;background:var(--green);transition:.18s}.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}.btn.secondary{color:var(--text);background:#203c5d;border:1px solid var(--line)}.btn.orange{background:var(--orange)}.btn.red{background:var(--red);color:white}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .layout{display:grid;grid-template-columns:minmax(380px,460px) 1fr;gap:13px}.panel{border:1px solid var(--line);border-radius:19px;background:rgba(11,29,48,.91);box-shadow:0 20px 55px rgba(0,0,0,.29);overflow:hidden}.garage{max-height:calc(100vh - 103px);overflow:auto;padding:15px}.stage{position:relative;min-height:720px;display:grid;place-items:center;background:#03070d}
+    .section{margin-bottom:18px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:8px;margin-bottom:9px}.section-head h2{font-size:16px;margin:0}.section-head span{font-size:11px;color:var(--muted);text-align:right}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tab{border:1px solid var(--line);border-radius:13px;padding:11px;background:#132b46;color:var(--text);font-weight:900;cursor:pointer}.tab small{display:block;font-weight:600;color:var(--muted);margin-top:3px}.tab.active.r1{background:var(--green);color:#05141b}.tab.active.r1 small,.tab.active.r2 small{color:inherit;opacity:.72}.tab.active.r2{background:var(--orange);color:#251500}
+    .name-row{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:8px;margin-top:10px}.name-row label{color:var(--muted);font-size:12px}.name-row input{width:100%;border:1px solid var(--line);border-radius:10px;background:#081827;color:var(--text);padding:9px 10px;outline:none}.name-row input:focus{border-color:var(--blue)}
+    .options{display:grid;grid-template-columns:1fr 1fr;gap:7px}.option{position:relative;min-height:76px;padding:9px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.008));cursor:pointer;transition:.17s}.option:hover{transform:translateY(-1px);background:rgba(255,255,255,.065)}.option.selected.r1{border-color:var(--green);background:rgba(69,230,177,.09);box-shadow:inset 0 0 0 1px rgba(69,230,177,.12)}.option.selected.r2{border-color:var(--orange);background:rgba(255,183,75,.09);box-shadow:inset 0 0 0 1px rgba(255,183,75,.12)}.option strong{display:block;font-size:12px;margin-bottom:4px;padding-right:25px}.option small{display:block;color:var(--muted);font-size:10px;line-height:1.3}.option .ico{position:absolute;right:8px;top:8px;font-size:20px}
+    .strategy-box{display:grid;gap:9px;padding:11px;border:1px solid var(--line);border-radius:14px;background:#081827}.field{display:grid;grid-template-columns:132px 1fr;align-items:center;gap:8px}.field label{font-size:11px;color:#dceaf5}.field select,.field input[type="number"]{width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;background:#102844;color:var(--text);padding:8px;outline:none}.field select:focus{border-color:var(--blue)}
+    .slider{display:grid;grid-template-columns:132px 1fr 53px;align-items:center;gap:8px}.slider label{font-size:11px;color:#dceaf5}.slider input{width:100%;accent-color:var(--green)}.robot2-edit .slider input{accent-color:var(--orange)}.slider output{text-align:right;font-size:11px;font-weight:900}
+    .explain{padding:9px 10px;border-radius:11px;background:rgba(88,167,255,.08);border:1px solid rgba(88,167,255,.24);font-size:11px;color:#cae2ff;line-height:1.48}.priority{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:7px}.priority span{font-size:10px;border-radius:999px;padding:5px 8px;background:#132b46;color:var(--muted);border:1px solid var(--line)}.priority b{color:var(--text)}
+    .sensor-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.sensor-card{border:1px solid var(--line);border-radius:10px;background:#081827;padding:8px 4px;text-align:center}.sensor-card .lamp{width:18px;height:18px;margin:0 auto 5px;border-radius:50%;background:#263b4b;box-shadow:inset 0 0 0 2px rgba(255,255,255,.05)}.sensor-card.enemy.active .lamp{background:var(--red);box-shadow:0 0 16px rgba(255,94,112,.75)}.sensor-card.line.active .lamp{background:var(--yellow);box-shadow:0 0 16px rgba(255,227,91,.72)}.sensor-card b{display:block;font-size:9px}.sensor-card small{font-size:8px;color:var(--muted)}
+    .summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.summary{border-radius:12px;border:1px solid var(--line);background:#081827;padding:9px;font-size:10px;color:var(--muted);line-height:1.45}.summary.r1{border-top:3px solid var(--green)}.summary.r2{border-top:3px solid var(--orange)}.summary b{font-size:12px;color:var(--text)}
+
+    .online-box{display:grid;gap:9px;padding:12px;border:1px solid rgba(88,167,255,.28);border-radius:14px;background:linear-gradient(145deg,rgba(88,167,255,.10),rgba(69,230,177,.04));margin-bottom:18px}
+    .online-row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.online-row input{min-width:0;flex:1;border:1px solid var(--line);border-radius:10px;background:#081827;color:var(--text);padding:9px 10px;outline:none;text-transform:uppercase}.online-row input.name{text-transform:none}.online-row .btn{padding:9px 11px;font-size:11px}
+    .online-status{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:#071522;border:1px solid var(--line);font-size:10px;color:var(--muted)}.online-status b{color:var(--text)}.status-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px;background:#546b7d}.status-dot.ok{background:var(--green);box-shadow:0 0 12px rgba(69,230,177,.7)}.status-dot.wait{background:var(--orange);box-shadow:0 0 12px rgba(255,183,75,.55)}.status-dot.bad{background:var(--red)}
+    .room-code{font-size:17px;letter-spacing:.16em;color:var(--green)!important}.online-note{font-size:10px;line-height:1.45;color:var(--muted)}
+    .locked-control{opacity:.45!important;pointer-events:none!important;filter:grayscale(.25)}
+    canvas{width:100%;height:auto;max-height:calc(100vh - 105px);display:block;object-fit:contain;background:#03070d}
+    .hud{position:absolute;z-index:3;left:11px;right:11px;top:11px;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;pointer-events:none}.hud-card{min-width:150px;padding:9px 11px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(3,11,19,.82);backdrop-filter:blur(8px);box-shadow:0 8px 22px rgba(0,0,0,.25)}.hud-card.center{text-align:center}.hud-card.right{text-align:right}.hud-card b{font-size:12px}.hud-card div{font-size:10px;color:var(--muted);margin-top:3px}.score{font-size:27px!important;line-height:1;font-weight:1000;color:white!important}.round-dots{display:flex;justify-content:center;gap:4px;margin-top:6px!important}.dot{width:15px;height:7px;border-radius:999px;border:1px solid rgba(255,255,255,.27);background:rgba(255,255,255,.10)}.dot.r1{background:var(--green);border-color:var(--green)}.dot.r2{background:var(--orange);border-color:var(--orange)}.green{color:var(--green)!important}.orange-text{color:var(--orange)!important}.action-text{font-weight:850;color:#d9edff!important}
+    .message{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%) scale(.94);min-width:min(480px,88%);padding:21px 24px;text-align:center;border-radius:19px;border:1px solid rgba(255,255,255,.18);background:rgba(3,10,17,.95);box-shadow:0 28px 80px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:.25s}.message.show{opacity:1;transform:translate(-50%,-50%) scale(1)}.message h3{font-size:25px;margin:0 0 6px}.message p{margin:0;color:var(--muted);line-height:1.5}
+    .bottom-tools{position:absolute;z-index:4;left:12px;right:12px;bottom:12px;display:flex;justify-content:space-between;align-items:end;gap:8px;pointer-events:none}.tool-card{pointer-events:auto;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(3,11,19,.84);padding:8px 10px;font-size:10px;color:var(--muted)}.tool-card label{display:flex;gap:7px;align-items:center}.tool-card input{accent-color:var(--green)}
+    .countdown{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);font-size:120px;font-weight:1000;text-shadow:0 15px 45px rgba(0,0,0,.6);opacity:0;pointer-events:none}.countdown.show{animation:pop .75s ease}@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.4)}}
+    @media(max-width:1080px){.layout{grid-template-columns:1fr}.garage{max-height:none}.stage{min-height:590px}.topbar{align-items:flex-start}.actions{max-width:360px}}
+    @media(max-width:630px){.app{padding:7px}.topbar{padding:10px;border-radius:14px}.brand p{display:none}.logo{width:40px;height:40px}.garage{padding:11px}.panel{border-radius:14px}.options{grid-template-columns:1fr 1fr}.field{grid-template-columns:112px 1fr}.slider{grid-template-columns:112px 1fr 48px}.stage{min-height:440px}.hud-card{min-width:0;padding:6px}.hud-card div{font-size:8px}.hud-card b{font-size:10px}.score{font-size:20px!important}.summary-grid{grid-template-columns:1fr}.sensor-grid{gap:3px}.countdown{font-size:80px}}
+  </style>
+</head>
+<body>
+  <section class="welcome" id="welcome">
+    <div class="welcome-card">
+      <div class="prisma-mark">P</div>
+      <h1>EQUIPO PRISMA</h1>
+      <h2>Sumo Autónomo por Sensores</h2>
+      <p>Diseña la estrategia de cada robot, programa sus reacciones y observa cómo los sensores toman decisiones dentro del dohyo.</p>
+      <button class="btn" id="enterBtn">Entrar al simulador</button>
+    </div>
+  </section>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">P</div>
+        <div><h1>Sumo Autónomo · EQUIPO PRISMA</h1><p>4 rondas · modo local o en línea por parejas · estrategia programable</p></div>
+      </div>
+      <div class="actions">
+        <button class="btn secondary" id="prepareBtn">Preparar ronda</button>
+        <button class="btn orange" id="startBtn">Iniciar ronda 1</button>
+        <button class="btn red" id="resetBtn">Nuevo torneo</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="panel garage">
+        <section class="section">
+          <div class="section-head"><h2>Partida local o en línea</h2><span>dos personas · dos computadores</span></div>
+          <div class="online-box">
+            <div class="online-row"><input class="name" id="onlineName" maxlength="16" value="Jugadora" placeholder="Tu nombre" /></div>
+            <div class="online-row">
+              <button class="btn" id="createRoomBtn" type="button">Crear sala</button>
+              <input id="roomCodeInput" maxlength="6" placeholder="CÓDIGO" autocomplete="off" />
+              <button class="btn orange" id="joinRoomBtn" type="button">Unirse</button>
+            </div>
+            <div class="online-row"><button class="btn secondary" id="localModeBtn" type="button">Usar modo local</button><button class="btn red" id="leaveRoomBtn" type="button" disabled>Salir de la sala</button></div>
+            <div class="online-status"><span><i class="status-dot" id="onlineDot"></i><b id="onlineStatus">Modo local</b></span><span class="room-code" id="roomCodeLabel">—</span></div>
+            <div class="online-note" id="onlineHelp">En modo local una persona puede programar ambos robots. En línea, quien crea la sala programa el Robot 1 y quien se une programa el Robot 2.</div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head"><h2>Robot que estás programando</h2><span>cada persona configura uno</span></div>
+          <div class="tabs">
+            <button class="tab active r1" data-robot="0">Robot 1<small>Equipo verde</small></button>
+            <button class="tab r2" data-robot="1">Robot 2<small>Equipo naranja</small></button>
+          </div>
+          <div class="name-row"><label>Nombre</label><input id="robotName" maxlength="16" value="PRISMA A" /></div>
+        </section>
+
+        <section class="section">
+          <div class="section-head"><h2>1. Rampa frontal</h2><span>afecta empuje y estabilidad</span></div>
+          <div class="options" id="rampOptions"></div>
+        </section>
+
+        <section class="section">
+          <div class="section-head"><h2>2. Llantas</h2><span>cambian agarre, giro y velocidad</span></div>
+          <div class="options" id="tireOptions"></div>
+        </section>
+
+        <section class="section">
+          <div class="section-head"><h2>3. Batería</h2><span>define potencia máxima</span></div>
+          <div class="options" id="batteryOptions"></div>
+        </section>
+
+        <section class="section">
+          <div class="section-head"><h2>4. Estrategia sin enemigo</h2><span>cómo busca al rival</span></div>
+          <div class="strategy-box">
+            <div class="field"><label>Cuando no detecta</label><select id="searchAction"></select></div>
+            <div class="slider"><label>Velocidad de búsqueda</label><input id="searchPower" type="range" min="20" max="180" step="5" /><output id="searchPowerOut"></output></div>
+            <div class="explain">Esta acción se ejecuta mientras ninguno de los tres sensores de enemigo encuentra al rival. Una búsqueda giratoria suele ser más segura que avanzar sin mirar.</div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head"><h2>5. Sensores de enemigo</h2><span>izquierdo · centro · derecho</span></div>
+          <div class="strategy-box">
+            <div class="field"><label>Sensor izquierdo</label><select id="enemyLeftAction"></select></div>
+            <div class="field"><label>Sensor central</label><select id="enemyCenterAction"></select></div>
+            <div class="field"><label>Sensor derecho</label><select id="enemyRightAction"></select></div>
+            <div class="slider"><label>Potencia de reacción</label><input id="attackPower" type="range" min="30" max="200" step="5" /><output id="attackPowerOut"></output></div>
+            <div class="explain"><b>Ejemplo recomendado:</b> izquierdo = avanzar girando a la izquierda; centro = ataque frontal; derecho = avanzar girando a la derecha.</div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head"><h2>6. Sensores de línea negra</h2><span>tienen máxima prioridad</span></div>
+          <div class="strategy-box" id="lineBox">
+            <div class="slider"><label>Retroceso al detectar</label><input id="backDistance" type="range" min="5" max="80" step="5" /><output id="backDistanceOut"></output></div>
+            <div class="slider"><label>Potencia de retroceso</label><input id="backPower" type="range" min="30" max="180" step="5" /><output id="backPowerOut"></output></div>
+            <div class="slider"><label>Ángulo para escapar</label><input id="escapeAngle" type="range" min="20" max="200" step="5" /><output id="escapeAngleOut"></output></div>
+            <div class="field"><label>Si detectan ambos</label><select id="bothLineAction"><option value="left">Girar a la izquierda</option><option value="right">Girar a la derecha</option><option value="random">Elegir al azar</option></select></div>
+            <div class="explain">El robot primero retrocede la distancia elegida y después gira hacia el interior. Si solo se activa un sensor, gira automáticamente hacia el lado contrario del borde.</div>
+            <div class="priority"><span><b>1.</b> Línea negra</span><span><b>2.</b> Enemigo</span><span><b>3.</b> Búsqueda</span></div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head"><h2>Lectura de sensores</h2><span>del robot seleccionado</span></div>
+          <div class="sensor-grid">
+            <div class="sensor-card enemy" id="lampEnemyLeft"><div class="lamp"></div><b>ENEMIGO</b><small>Izq.</small></div>
+            <div class="sensor-card enemy" id="lampEnemyCenter"><div class="lamp"></div><b>ENEMIGO</b><small>Centro</small></div>
+            <div class="sensor-card enemy" id="lampEnemyRight"><div class="lamp"></div><b>ENEMIGO</b><small>Der.</small></div>
+            <div class="sensor-card line" id="lampLineLeft"><div class="lamp"></div><b>LÍNEA</b><small>Izq.</small></div>
+            <div class="sensor-card line" id="lampLineRight"><div class="lamp"></div><b>LÍNEA</b><small>Der.</small></div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head"><h2>Resumen de estrategias</h2><span>comparación rápida</span></div>
+          <div class="summary-grid"><div class="summary r1" id="summary0"></div><div class="summary r2" id="summary1"></div></div>
+        </section>
+      </aside>
+
+      <section class="panel stage">
+        <canvas id="game" width="1050" height="760" aria-label="Dohyo de sumo autónomo"></canvas>
+        <div class="hud">
+          <div class="hud-card"><b class="green" id="hudName0">PRISMA A</b><div id="hudSensors0">Sensores: buscando</div><div class="action-text" id="hudAction0">Esperando</div></div>
+          <div class="hud-card center"><div id="roundLabel">Ronda 1 de 4 · Frente a frente</div><div class="score"><span class="green" id="score0">0</span> — <span class="orange-text" id="score1">0</span></div><div class="round-dots" id="roundDots"></div><div id="timer">00,0 s</div></div>
+          <div class="hud-card right"><b class="orange-text" id="hudName1">PRISMA B</b><div id="hudSensors1">Sensores: buscando</div><div class="action-text" id="hudAction1">Esperando</div></div>
+        </div>
+        <div class="message" id="message"><h3>Programa los robots</h3><p>Configura sus decisiones y pulsa “Iniciar ronda”.</p></div>
+        <div class="countdown" id="countdown">3</div>
+        <div class="bottom-tools">
+          <div class="tool-card"><label><input id="showSensors" type="checkbox" checked /> Mostrar rayos y sensores</label></div>
+          <div class="tool-card">Combate autónomo · Sin controles de teclado</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const ramps = [
+    {id:'plana',name:'Plana estable',icon:'▰',attack:1.12,weight:1.05,stability:1.22,desc:'Control seguro y empuje uniforme.'},
+    {id:'cuna',name:'Cuña baja',icon:'◢',attack:1.42,weight:.98,stability:1.05,desc:'Buena para entrar debajo del rival.'},
+    {id:'larga',name:'Larga agresiva',icon:'➤',attack:1.72,weight:1.09,stability:.88,desc:'Gran alcance, pero tarda más al girar.'},
+    {id:'doble',name:'Doble ala',icon:'⏫',attack:1.52,weight:1.16,stability:1.10,desc:'Amplia y resistente a choques laterales.'},
+    {id:'punta',name:'Punta veloz',icon:'⚡',attack:1.86,weight:.90,stability:.80,desc:'Ataque fuerte con menor estabilidad.'}
+  ];
+  const tires = [
+    {id:'suave',name:'Goma suave',icon:'◉',grip:1.25,turn:1.04,rolling:.94,weight:1.02,desc:'Agarre alto y respuesta progresiva.'},
+    {id:'dura',name:'Goma dura',icon:'●',grip:.92,turn:1.06,rolling:1.12,weight:.97,desc:'Más rápida; puede patinar.'},
+    {id:'espuma',name:'Espuma',icon:'◌',grip:1.10,turn:1.15,rolling:1.02,weight:.90,desc:'Ligera y fácil de girar.'},
+    {id:'silicona',name:'Silicona',icon:'◎',grip:1.34,turn:.94,rolling:.89,weight:1.06,desc:'Máxima tracción, mayor consumo.'},
+    {id:'ancha',name:'Ancha',icon:'⬤',grip:1.22,turn:.86,rolling:.95,weight:1.15,desc:'Mucho empuje, giro pesado.'},
+    {id:'estrecha',name:'Estrecha',icon:'┃',grip:.88,turn:1.25,rolling:1.14,weight:.88,desc:'Giro rápido y menor estabilidad.'},
+    {id:'tacos',name:'Con tacos',icon:'✹',grip:1.29,turn:.91,rolling:.90,weight:1.10,desc:'Agarre brusco en ataques.'},
+    {id:'slick',name:'Slick',icon:'◍',grip:1.16,turn:1.11,rolling:1.15,weight:.95,desc:'Rápida sobre superficie limpia.'},
+    {id:'mixta',name:'Mixta escolar',icon:'◐',grip:1.04,turn:1.04,rolling:1.03,weight:1.00,desc:'Equilibrada para experimentar.'},
+    {id:'mini',name:'Mini liviana',icon:'•',grip:.90,turn:1.34,rolling:1.18,weight:.81,desc:'Muy ágil, pierde fuerza de empuje.'}
+  ];
+  const batteries = [
+    {id:'3.7',name:'3,7 V',icon:'🔋',speed:.72,accel:.76,weight:.88,desc:'Lenta y sencilla de controlar.'},
+    {id:'7.4',name:'7,4 V',icon:'🔋',speed:1.00,accel:1.00,weight:1.00,desc:'Potencia equilibrada.'},
+    {id:'11.1',name:'11,1 V',icon:'⚡',speed:1.34,accel:1.40,weight:1.18,desc:'Muy rápida y difícil de estabilizar.'}
+  ];
+  const actions = [
+    {id:'forward',name:'Avanzar recto',throttle:1,steer:0},
+    {id:'attack',name:'Ataque frontal máximo',throttle:1.42,steer:0},
+    {id:'left',name:'Girar a la izquierda',throttle:0,steer:-1},
+    {id:'right',name:'Girar a la derecha',throttle:0,steer:1},
+    {id:'forwardLeft',name:'Avanzar + izquierda',throttle:.84,steer:-.72},
+    {id:'forwardRight',name:'Avanzar + derecha',throttle:.84,steer:.72},
+    {id:'reverse',name:'Retroceder',throttle:-.78,steer:0},
+    {id:'stop',name:'Detenerse',throttle:0,steer:0}
+  ];
+  const searchActions = [
+    {id:'spinLeft',name:'Buscar girando a la izquierda'},
+    {id:'spinRight',name:'Buscar girando a la derecha'},
+    {id:'arcLeft',name:'Avanzar en arco izquierdo'},
+    {id:'arcRight',name:'Avanzar en arco derecho'},
+    {id:'zigzag',name:'Búsqueda en zigzag'},
+    {id:'forward',name:'Avanzar hasta encontrarlo'}
+  ];
+
+  function defaultConfig(index){
+    return {
+      name:index===0?'PRISMA A':'PRISMA B', ramp:ramps[index===0?1:2], tire:tires[index===0?8:4], battery:batteries[1],
+      searchAction:index===0?'spinRight':'spinLeft', searchPower:82,
+      enemyLeftAction:'forwardLeft', enemyCenterAction:'attack', enemyRightAction:'forwardRight', attackPower:150,
+      backDistance:35, backPower:110, escapeAngle:95, bothLineAction:index===0?'right':'left'
+    };
+  }
+  const configs=[defaultConfig(0),defaultConfig(1)];
+  const colors=[{main:'#45e6b1',dark:'#11876d',light:'#c5ffed'},{main:'#ffb74b',dark:'#cc7314',light:'#ffe1a8'}];
+  const canvas=document.getElementById('game');
+  const ctx=canvas.getContext('2d');
+  const ring={x:canvas.width/2,y:canvas.height/2+18,radius:294,lineWidth:20};
+  const TOTAL_ROUNDS=4;
+  const ROBOT_RADIUS=38;
+  const ENEMY_SENSOR_RANGE=430;
+  const ENEMY_SENSOR_ANGLES=[-1.02,0,1.02];
+  const ENEMY_SENSOR_HALF_WIDTH=.55;
+  const ENEMY_TARGET_RADIUS=52;
+  const PX_PER_CM=2.15;
+  let editing=0,running=false,roundOver=false,tournamentOver=false,roundNumber=0,scores=[0,0],roundWinners=[],roundRecords=[];
+  let lastTime=performance.now(),elapsed=0,messageTimer=0,countdownActive=false;
+  const robots=[makeRobot(0),makeRobot(1)];
+
+  // --- Multijugador en línea: el anfitrión es la fuente autoritativa de la física. ---
+  const online={
+    enabled:false, role:null, playerIndex:null, room:'', client:null, channel:null,
+    clientId:(globalThis.crypto?.randomUUID?.()||('p-'+Math.random().toString(36).slice(2))),
+    subscribed:false, connectedCount:0, members:[], lastStateSent:0, hadOpponent:false
+  };
+
+  function isHost(){return online.enabled&&online.role==='host';}
+  function canControlTournament(){return !online.enabled||isHost();}
+  function canEditRobot(index){return !online.enabled||online.playerIndex===index;}
+  function sanitizeRoom(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);}
+  function makeRoomCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let out='';for(let i=0;i<6;i++)out+=chars[Math.floor(Math.random()*chars.length)];return out;}
+  function serializeConfig(c){return {name:c.name,ramp:c.ramp.id,tire:c.tire.id,battery:c.battery.id,searchAction:c.searchAction,searchPower:c.searchPower,enemyLeftAction:c.enemyLeftAction,enemyCenterAction:c.enemyCenterAction,enemyRightAction:c.enemyRightAction,attackPower:c.attackPower,backDistance:c.backDistance,backPower:c.backPower,escapeAngle:c.escapeAngle,bothLineAction:c.bothLineAction};}
+  function hydrateConfig(raw,index){const base=defaultConfig(index);if(!raw)return base;return {...base,...raw,ramp:ramps.find(x=>x.id===(raw.ramp?.id||raw.ramp))||base.ramp,tire:tires.find(x=>x.id===(raw.tire?.id||raw.tire))||base.tire,battery:batteries.find(x=>x.id===(raw.battery?.id||raw.battery))||base.battery};}
+  function serializeRobot(r){return {id:r.id,x:r.x,y:r.y,angle:r.angle,vx:r.vx,vy:r.vy,omega:r.omega,width:r.width,length:r.length,out:r.out,action:r.action,sensors:r.sensors,escape:r.escape,zigzagClock:r.zigzagClock,targetMemory:r.targetMemory,lastEnemyAction:r.lastEnemyAction,decisionHold:r.decisionHold,driveThrottle:r.driveThrottle,driveSteer:r.driveSteer};}
+  function sendOnline(event,payload){if(!online.enabled||!online.channel||!online.subscribed)return Promise.resolve();return online.channel.send({type:'broadcast',event,payload:{...payload,sender:online.clientId,role:online.role}}).catch(()=>{});}
+  function sendMyConfig(){if(!online.enabled||online.playerIndex==null)return;sendOnline('robot-config',{playerIndex:online.playerIndex,config:serializeConfig(configs[online.playerIndex])});}
+  function sendState(force=false){if(!isHost()||!online.subscribed)return;const now=performance.now();if(!force&&now-online.lastStateSent<50)return;online.lastStateSent=now;sendOnline('game-state',{robots:robots.map(serializeRobot),configs:configs.map(serializeConfig),running,roundOver,tournamentOver,roundNumber,scores:[...scores],roundWinners:[...roundWinners],roundRecords:[...roundRecords],elapsed,startButton:document.getElementById('startBtn').textContent});}
+  function applyRemoteState(p){if(!online.enabled||isHost()||!p)return;running=!!p.running;roundOver=!!p.roundOver;tournamentOver=!!p.tournamentOver;roundNumber=Number(p.roundNumber)||0;scores=Array.isArray(p.scores)?p.scores:[0,0];roundWinners=Array.isArray(p.roundWinners)?p.roundWinners:[];roundRecords=Array.isArray(p.roundRecords)?p.roundRecords:[];elapsed=Number(p.elapsed)||0;if(Array.isArray(p.configs))p.configs.forEach((c,i)=>{if(i!==online.playerIndex)configs[i]=hydrateConfig(c,i);});if(Array.isArray(p.robots))p.robots.forEach((r,i)=>{if(r)Object.assign(robots[i],r,{sensors:r.sensors||{enemy:[false,false,false],line:[false,false]}});});if(p.startButton)document.getElementById('startBtn').textContent=p.startButton;updateTournamentHud();updateUI();}
+  function setOnlineStatus(text,state=''){document.getElementById('onlineStatus').textContent=text;document.getElementById('onlineDot').className='status-dot '+state;}
+  function updateOnlineControls(){
+    document.getElementById('roomCodeLabel').textContent=online.enabled?online.room:'—';
+    document.getElementById('leaveRoomBtn').disabled=!online.enabled;
+    document.getElementById('createRoomBtn').disabled=online.enabled;document.getElementById('joinRoomBtn').disabled=online.enabled;document.getElementById('roomCodeInput').disabled=online.enabled;
+    if(!online.enabled){setOnlineStatus('Modo local','');document.getElementById('onlineHelp').textContent='En modo local una persona puede programar ambos robots. En línea, quien crea la sala programa el Robot 1 y quien se une programa el Robot 2.';}
+    else if(!online.subscribed){setOnlineStatus('Conectando…','wait');}
+    else if(online.connectedCount<2){setOnlineStatus(isHost()?'Sala creada · esperando rival':'Esperando anfitriona','wait');document.getElementById('onlineHelp').textContent=isHost()?'Comparte el código. La ronda se habilitará cuando se conecte la segunda jugadora.':'La sala se sincronizará cuando aparezca la anfitriona.';}
+    else{setOnlineStatus(`${online.role==='host'?'Robot 1':'Robot 2'} conectado · 2/2`,'ok');document.getElementById('onlineHelp').textContent=isHost()?'Tú programas el Robot 1 y controlas el inicio de las rondas.':'Tú programas el Robot 2. La anfitriona inicia las rondas.';}
+    document.getElementById('prepareBtn').disabled=online.enabled&&(!isHost()||online.connectedCount<2);
+    document.getElementById('startBtn').disabled=online.enabled&&(!isHost()||online.connectedCount<2);
+    document.getElementById('resetBtn').disabled=online.enabled&&!isHost();
+    document.querySelectorAll('.tab').forEach((el,i)=>{el.disabled=online.enabled&&!canEditRobot(i);el.classList.toggle('locked-control',online.enabled&&!canEditRobot(i));});
+    const lock=!canEditRobot(editing);document.querySelectorAll('#robotName,#searchAction,#searchPower,#enemyLeftAction,#enemyCenterAction,#enemyRightAction,#attackPower,#backDistance,#backPower,#escapeAngle,#bothLineAction').forEach(el=>{el.disabled=lock;el.classList.toggle('locked-control',lock);});
+    document.querySelectorAll('.option').forEach(el=>el.classList.toggle('locked-control',lock));
+  }
+  async function disconnectOnline(silent=false){
+    if(online.client&&online.channel){try{await online.channel.untrack();}catch{}try{await online.client.removeChannel(online.channel);}catch{}}
+    Object.assign(online,{enabled:false,role:null,playerIndex:null,room:'',client:null,channel:null,subscribed:false,connectedCount:0,members:[],lastStateSent:0,hadOpponent:false});
+    editing=0;running=false;updateOnlineControls();updateUI();if(!silent)showMessage('Modo local activado','Ahora puedes programar los dos robots desde este computador.',1700,true);
+  }
+  async function connectOnline(role,room){
+    const cfg=window.SUMO_ONLINE_CONFIG||{};if(!window.supabase?.createClient||!cfg.supabaseUrl||!cfg.supabaseKey){showMessage('Falta configuración','No se pudo cargar Supabase o faltan los datos de config.js.',0,true);return;}
+    await disconnectOnline(true);online.enabled=true;online.role=role;online.playerIndex=role==='host'?0:1;online.room=sanitizeRoom(room);editing=online.playerIndex;
+    const playerName=(document.getElementById('onlineName').value.trim()||(`Jugadora ${online.playerIndex+1}`)).slice(0,16);configs[online.playerIndex].name=playerName;
+    online.client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+    online.channel=online.client.channel('sumo-auto-'+online.room,{config:{presence:{key:online.clientId},broadcast:{ack:false}}});
+    online.channel
+      .on('presence',{event:'sync'},()=>{
+        const state=online.channel.presenceState();online.members=Object.values(state).flat();online.connectedCount=online.members.length;
+        const hosts=online.members.filter(m=>m.role==='host'),guests=online.members.filter(m=>m.role==='guest');
+        if((role==='host'&&hosts.length>1)||(role==='guest'&&guests.length>1)||online.connectedCount>2){showMessage('Sala ocupada','Esta sala ya tiene dos participantes. Usa otro código.',0,true);setTimeout(()=>disconnectOnline(true),900);return;}
+        const hasOpponent=role==='host'?guests.length>0:hosts.length>0;if(hasOpponent&&!online.hadOpponent){online.hadOpponent=true;showMessage('Rival conectado','Ya pueden comparar las estrategias de ambos robots.',1500);sendMyConfig();if(isHost())sendState(true);}
+        if(!hasOpponent&&online.hadOpponent){online.hadOpponent=false;running=false;showMessage('Rival desconectado','La partida quedó pausada hasta que vuelva a conectarse.',0);}
+        updateOnlineControls();if(isHost()&&hasOpponent)sendState(true);
+      })
+      .on('broadcast',{event:'robot-config'},({payload})=>{if(!payload||payload.sender===online.clientId)return;const idx=Number(payload.playerIndex);if(idx!==0&&idx!==1)return;configs[idx]=hydrateConfig(payload.config,idx);updateUI();if(isHost())sendState(true);})
+      .on('broadcast',{event:'game-state'},({payload})=>{if(payload?.sender!==online.clientId)applyRemoteState(payload);})
+      .on('broadcast',{event:'request-state'},({payload})=>{if(isHost()&&payload?.sender!==online.clientId)sendState(true);})
+      .on('broadcast',{event:'countdown'},({payload})=>{if(!isHost()&&payload?.sender!==online.clientId)flashCountdown(payload.text,payload.duration,false);})
+      .on('broadcast',{event:'notice'},({payload})=>{if(payload?.sender!==online.clientId)showMessage(payload.title,payload.text,payload.duration,true);})
+      .subscribe(async status=>{
+        if(status==='SUBSCRIBED'){online.subscribed=true;await online.channel.track({clientId:online.clientId,role,name:playerName,joinedAt:Date.now()});updateOnlineControls();sendMyConfig();if(role==='guest')sendOnline('request-state',{});else sendState(true);}
+        else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){setOnlineStatus('Error de conexión','bad');}
+      });
+    updateOnlineControls();updateUI();
+  }
+  function createRoom(){connectOnline('host',makeRoomCode());}
+  function joinRoom(){const room=sanitizeRoom(document.getElementById('roomCodeInput').value);if(room.length!==6){showMessage('Código incompleto','Escribe el código de seis caracteres que creó la anfitriona.',1600,true);return;}connectOnline('guest',room);}
+  function notifyConfigChange(){updateOnlineControls();sendMyConfig();if(isHost())sendState(true);}
+
+  function makeRobot(id){return {id,x:ring.x,y:ring.y,angle:0,vx:0,vy:0,omega:0,width:56,length:82,out:false,action:'Esperando',sensors:{enemy:[false,false,false],line:[false,false]},escape:null,zigzagClock:0,targetMemory:0,lastEnemyAction:null,decisionHold:0,driveThrottle:0,driveSteer:0};}
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+  function normalizeAngle(a){while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;return a;}
+  function physics(i){
+    const c=configs[i];
+    const weight=1.52*c.ramp.weight*c.tire.weight*c.battery.weight;
+    return {
+      weight,
+      grip:c.tire.grip*c.ramp.stability,
+      maxSpeed:360*c.battery.speed*c.tire.rolling/Math.sqrt(weight/1.52),
+      acceleration:470*c.battery.accel*c.tire.grip/Math.pow(weight/1.52,.68),
+      turnRate:4.45*c.tire.turn*c.ramp.stability*Math.pow(c.battery.speed,.55)/Math.sqrt(weight/1.52),
+      push:2.35*c.ramp.attack*c.tire.grip*Math.sqrt(weight/1.52)
+    };
+  }
+  function card(item,type){return `<button class="option" type="button" data-type="${type}" data-id="${item.id}"><span class="ico">${item.icon}</span><strong>${item.name}</strong><small>${item.desc}</small></button>`;}
+  function fillSelect(el,list){el.innerHTML=list.map(x=>`<option value="${x.id}">${x.name}</option>`).join('');}
+
+  function buildUI(){
+    document.getElementById('rampOptions').innerHTML=ramps.map(x=>card(x,'ramp')).join('');
+    document.getElementById('tireOptions').innerHTML=tires.map(x=>card(x,'tire')).join('');
+    document.getElementById('batteryOptions').innerHTML=batteries.map(x=>card(x,'battery')).join('');
+    fillSelect(document.getElementById('searchAction'),searchActions);
+    ['enemyLeftAction','enemyCenterAction','enemyRightAction'].forEach(id=>fillSelect(document.getElementById(id),actions));
+    document.querySelectorAll('.option').forEach(el=>el.addEventListener('click',()=>{
+      const type=el.dataset.type;const list=type==='ramp'?ramps:type==='tire'?tires:batteries;
+      if(!canEditRobot(editing))return;configs[editing][type]=list.find(x=>x.id===el.dataset.id);updateUI();notifyConfigChange();
+    }));
+    document.querySelectorAll('.tab').forEach(el=>el.addEventListener('click',()=>{const target=Number(el.dataset.robot);if(!canEditRobot(target))return;editing=target;updateUI();}));
+    bind('robotName','name','input',v=>v.slice(0,16));
+    bind('searchAction','searchAction','change');
+    bind('searchPower','searchPower','input',Number);
+    bind('enemyLeftAction','enemyLeftAction','change');
+    bind('enemyCenterAction','enemyCenterAction','change');
+    bind('enemyRightAction','enemyRightAction','change');
+    bind('attackPower','attackPower','input',Number);
+    bind('backDistance','backDistance','input',Number);
+    bind('backPower','backPower','input',Number);
+    bind('escapeAngle','escapeAngle','input',Number);
+    bind('bothLineAction','bothLineAction','change');
+    updateUI();updateTournamentHud();
+  }
+  function bind(id,key,event,convert=v=>v){
+    const el=document.getElementById(id);el.addEventListener(event,()=>{if(!canEditRobot(editing))return;configs[editing][key]=convert(el.value);updateUI(false);notifyConfigChange();});
+  }
+  function updateUI(full=true){
+    const c=configs[editing];const cls=editing===0?'r1':'r2';
+    document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',i===editing));
+    document.getElementById('lineBox').classList.toggle('robot2-edit',editing===1);
+    document.querySelectorAll('.option').forEach(el=>{el.classList.remove('selected','r1','r2');if(c[el.dataset.type].id===el.dataset.id)el.classList.add('selected',cls);});
+    const ids=['robotName','searchAction','searchPower','enemyLeftAction','enemyCenterAction','enemyRightAction','attackPower','backDistance','backPower','escapeAngle','bothLineAction'];
+    const keys=['name','searchAction','searchPower','enemyLeftAction','enemyCenterAction','enemyRightAction','attackPower','backDistance','backPower','escapeAngle','bothLineAction'];
+    if(full)ids.forEach((id,i)=>document.getElementById(id).value=c[keys[i]]);
+    document.getElementById('searchPowerOut').textContent=c.searchPower+' %';
+    document.getElementById('attackPowerOut').textContent=c.attackPower+' %';
+    document.getElementById('backDistanceOut').textContent=c.backDistance+' cm';
+    document.getElementById('backPowerOut').textContent=c.backPower+' %';
+    document.getElementById('escapeAngleOut').textContent=c.escapeAngle+'°';
+    updateSummaries();updateSensorLamps();updateOnlineControls();
+  }
+  function actionName(id){return actions.find(x=>x.id===id)?.name||id;}
+  function searchName(id){return searchActions.find(x=>x.id===id)?.name||id;}
+  function updateSummaries(){
+    configs.forEach((c,i)=>{
+      document.getElementById('summary'+i).innerHTML=`<b>${escapeHtml(c.name)}</b><br>${c.ramp.name} · ${c.tire.name} · ${c.battery.name}<br>Centro: ${actionName(c.enemyCenterAction)}<br>Borde: ${c.backDistance} cm + giro ${c.escapeAngle}°`;
+      document.getElementById('hudName'+i).textContent=c.name;
+    });
+  }
+  function escapeHtml(s){return String(s).replace(/[&<>'"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch]));}
+
+  const START_SCENARIOS=[
+    {
+      name:'Frente a frente',
+      description:'Ambos robots comienzan mirando directamente al rival.',
+      starts:()=>[{x:ring.x-160,y:ring.y,angle:0},{x:ring.x+160,y:ring.y,angle:Math.PI}]
+    },
+    {
+      name:'De espaldas',
+      description:'Ambos robots comienzan orientados en dirección contraria al rival.',
+      starts:()=>[{x:ring.x-160,y:ring.y,angle:Math.PI},{x:ring.x+160,y:ring.y,angle:0}]
+    },
+    {
+      name:'Desde un lado',
+      description:'Los rivales quedan a un costado y deben encontrarse con los sensores laterales.',
+      starts:()=>[{x:ring.x,y:ring.y-160,angle:0},{x:ring.x,y:ring.y+160,angle:0}]
+    },
+    {
+      name:'Desde el otro lado',
+      description:'La orientación lateral se invierte para probar el sensor contrario.',
+      starts:()=>[{x:ring.x,y:ring.y-160,angle:Math.PI},{x:ring.x,y:ring.y+160,angle:Math.PI}]
+    }
+  ];
+  function currentScenario(){return START_SCENARIOS[Math.min(roundNumber,TOTAL_ROUNDS-1)];}
+  function resetPositions(){
+    const starts=currentScenario().starts();
+    robots.forEach((r,i)=>{Object.assign(r,starts[i]);r.vx=0;r.vy=0;r.omega=0;r.out=false;r.action='Esperando';r.escape=null;r.sensors={enemy:[false,false,false],line:[false,false]};r.zigzagClock=0;r.targetMemory=0;r.lastEnemyAction=null;r.decisionHold=0;r.driveThrottle=0;r.driveSteer=0;});
+    elapsed=0;roundOver=false;updateSensorLamps();updateHud();if(isHost())sendState(true);
+  }
+  function resetTournament(){
+    if(!canControlTournament()){showMessage('Solo la anfitriona','La creadora de la sala controla el torneo.',1400,true);return;}
+    running=false;roundOver=false;tournamentOver=false;roundNumber=0;scores=[0,0];roundWinners=[];roundRecords=[];resetPositions();updateTournamentHud();
+    document.getElementById('startBtn').textContent='Iniciar ronda 1';showMessage('Nuevo torneo de 4 rondas',`${currentScenario().name}: ${currentScenario().description}`,1800);
+  }
+  function prepareRound(){
+    if(!canControlTournament()){showMessage('Solo la anfitriona','La creadora de la sala prepara las rondas.',1400,true);return;}
+    if(online.enabled&&online.connectedCount<2){showMessage('Falta la rival','Espera a que la segunda jugadora entre a la sala.',1500,true);return;}
+    if(tournamentOver){resetTournament();return;}
+    running=false;resetPositions();document.getElementById('startBtn').textContent=`Iniciar ronda ${roundNumber+1}`;showMessage(`Ronda ${roundNumber+1}: ${currentScenario().name}`,currentScenario().description,1500);
+  }
+  async function startRound(){
+    if(!canControlTournament()){showMessage('Solo la anfitriona','La creadora de la sala inicia el combate.',1400,true);return;}
+    if(online.enabled&&online.connectedCount<2){showMessage('Falta la rival','Espera a que la segunda jugadora entre a la sala.',1500,true);return;}
+    if(countdownActive||running)return;
+    if(tournamentOver){resetTournament();return;}
+    resetPositions();countdownActive=true;
+    for(const n of ['3','2','1','¡SUMO!']){await flashCountdown(n,n==='¡SUMO!'?500:650);}
+    countdownActive=false;running=true;roundOver=false;lastTime=performance.now();document.getElementById('startBtn').textContent='Combate activo';
+  }
+  function flashCountdown(text,duration,share=true){if(share&&isHost())sendOnline('countdown',{text,duration});return new Promise(resolve=>{const el=document.getElementById('countdown');el.textContent=text;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');setTimeout(resolve,duration);});}
+  function showMessage(title,text,duration=1600,fromNetwork=false){
+    const el=document.getElementById('message');el.innerHTML=`<h3>${title}</h3><p>${text}</p>`;el.classList.add('show');clearTimeout(messageTimer);if(duration>0)messageTimer=setTimeout(()=>el.classList.remove('show'),duration);if(isHost()&&!fromNetwork)sendOnline('notice',{title,text,duration});
+  }
+
+  function worldPoint(robot,forward,side){
+    const fx=Math.cos(robot.angle),fy=Math.sin(robot.angle),sx=-fy,sy=fx;
+    return {x:robot.x+fx*forward+sx*side,y:robot.y+fy*forward+sy*side};
+  }
+  function readSensors(robot,opponent){
+    const dx=opponent.x-robot.x,dy=opponent.y-robot.y;
+    const enemy=ENEMY_SENSOR_ANGLES.map(offset=>{
+      const sensorAngle=robot.angle+offset;
+      const dirX=Math.cos(sensorAngle),dirY=Math.sin(sensorAngle);
+      const forward=dx*dirX+dy*dirY;
+      const lateral=Math.abs(-dx*dirY+dy*dirX);
+      if(forward<-ENEMY_TARGET_RADIUS||forward>ENEMY_SENSOR_RANGE+ENEMY_TARGET_RADIUS)return false;
+      const coneHalfWidth=Math.tan(ENEMY_SENSOR_HALF_WIDTH)*Math.max(0,forward)+ENEMY_TARGET_RADIUS;
+      return lateral<=coneHalfWidth;
+    });
+    const linePoints=[worldPoint(robot,robot.length*.49,-robot.width*.34),worldPoint(robot,robot.length*.49,robot.width*.34)];
+    const line=linePoints.map(p=>Math.hypot(p.x-ring.x,p.y-ring.y)>=ring.radius-ring.lineWidth*.62);
+    robot.sensors={enemy,line};
+    return {enemy,line,linePoints};
+  }
+  function beginEscape(robot,line){
+    let turnDir=0;
+    if(line[0]&&!line[1])turnDir=1;
+    else if(line[1]&&!line[0])turnDir=-1;
+    else{
+      const pref=configs[robot.id].bothLineAction;
+      turnDir=pref==='left'?-1:pref==='right'?1:(Math.random()<.5?-1:1);
+    }
+    const c=configs[robot.id];
+    const p=physics(robot.id);
+    const fx=Math.cos(robot.angle),fy=Math.sin(robot.angle);
+    const forwardSpeed=robot.vx*fx+robot.vy*fy;
+    if(forwardSpeed>0){
+      robot.vx-=fx*forwardSpeed*1.18;
+      robot.vy-=fy*forwardSpeed*1.18;
+    }
+    const reverseKick=Math.max(52,p.maxSpeed*.20)*clamp(c.backPower/100,.55,1.8);
+    robot.vx-=fx*reverseKick;
+    robot.vy-=fy*reverseKick;
+    robot.omega=0;
+    robot.targetMemory=0;
+    robot.decisionHold=0;
+    robot.lastEnemyAction=null;
+    robot.escape={phase:'reverse',remaining:c.backDistance*PX_PER_CM,turnDir,targetAngle:c.escapeAngle*Math.PI/180,turned:0};
+  }
+  function autonomousCommand(robot,opponent,dt){
+    const c=configs[robot.id];const sensor=readSensors(robot,opponent);
+    robot.decisionHold=Math.max(0,robot.decisionHold-dt);
+    robot.targetMemory=Math.max(0,robot.targetMemory-dt);
+    if(!robot.escape&&(sensor.line[0]||sensor.line[1]))beginEscape(robot,sensor.line);
+    if(robot.escape){
+      robot.targetMemory=0;robot.decisionHold=0;
+      if(robot.escape.phase==='reverse'){
+        const reversePower=Math.max(.55,c.backPower/100);
+        robot.action=`Línea negra: retrocede ${c.backDistance} cm`;
+        return {throttle:-reversePower,steer:0,escape:true};
+      }
+      robot.action=`Borde: gira ${c.escapeAngle}°`;return {throttle:0,steer:robot.escape.turnDir*1.12,escape:true};
+    }
+    let proposed=null;
+    const closeDx=opponent.x-robot.x,closeDy=opponent.y-robot.y;
+    const closeDistance=Math.hypot(closeDx,closeDy);
+    const closeBearing=Math.abs(normalizeAngle(Math.atan2(closeDy,closeDx)-robot.angle));
+    if(closeDistance<125&&closeBearing<.72)proposed=c.enemyCenterAction;
+    else if(sensor.enemy[1]||(sensor.enemy[0]&&sensor.enemy[2]))proposed=c.enemyCenterAction;
+    else if(sensor.enemy[0])proposed=c.enemyLeftAction;
+    else if(sensor.enemy[2])proposed=c.enemyRightAction;
+
+    if(proposed){
+      const centerSeen=sensor.enemy[1]||(sensor.enemy[0]&&sensor.enemy[2]);
+      if(robot.decisionHold>0&&robot.lastEnemyAction&&!centerSeen)proposed=robot.lastEnemyAction;
+      else{
+        robot.lastEnemyAction=proposed;
+        robot.decisionHold=centerSeen ? .42 : .20;
+      }
+      robot.targetMemory=centerSeen ? .52 : .30;
+    }else if(robot.targetMemory>0&&robot.lastEnemyAction){
+      proposed=robot.lastEnemyAction;
+    }
+
+    if(proposed){
+      const a=actions.find(x=>x.id===proposed)||actions[0];
+      const memoryScale=(sensor.enemy[0]||sensor.enemy[1]||sensor.enemy[2])?1:.88;
+      robot.action=(memoryScale<1?'Mantiene: ':'')+actionName(proposed);
+      return {throttle:a.throttle*c.attackPower/100*memoryScale,steer:a.steer*clamp(c.attackPower/100,.3,1.8)*memoryScale};
+    }
+    robot.lastEnemyAction=null;
+    robot.zigzagClock+=dt;
+    const p=c.searchPower/100;
+    robot.action=searchName(c.searchAction);
+    switch(c.searchAction){
+      case 'spinLeft':return {throttle:0,steer:-p};
+      case 'spinRight':return {throttle:0,steer:p};
+      case 'arcLeft':return {throttle:.58*p,steer:-.64*p};
+      case 'arcRight':return {throttle:.58*p,steer:.64*p};
+      case 'zigzag':return {throttle:.62*p,steer:Math.sin(robot.zigzagClock*3.1)*.72*p};
+      default:return {throttle:.64*p,steer:0};
+    }
+  }
+
+  function integrateRobot(robot,command,dt){
+    const p=physics(robot.id);const speed=Math.hypot(robot.vx,robot.vy);
+    let throttle=clamp(command.throttle,-1.9,2.35),steer=clamp(command.steer,-1.45,1.45);
+    robot.driveThrottle=throttle;robot.driveSteer=steer;
+    const forwardX=Math.cos(robot.angle),forwardY=Math.sin(robot.angle);
+    const maxSpeed=p.maxSpeed*(throttle>=0?Math.min(Math.abs(throttle),1.55):.72*Math.min(Math.abs(throttle),1.5));
+    const signedForward=robot.vx*forwardX+robot.vy*forwardY;
+    if(Math.abs(signedForward)<maxSpeed||Math.sign(signedForward)!==Math.sign(throttle)){
+      robot.vx+=forwardX*p.acceleration*throttle*dt;
+      robot.vy+=forwardY*p.acceleration*throttle*dt;
+    }
+    const speedFactor=.28+.72*clamp(speed/80,0,1);
+    const targetOmega=steer*p.turnRate*speedFactor;
+    robot.omega+=(targetOmega-robot.omega)*Math.min(1,9.2*dt);
+    const lateralX=-forwardY,lateralY=forwardX;
+    const lateral=robot.vx*lateralX+robot.vy*lateralY;
+    const lateralDamp=clamp(p.grip*7.4*dt,0,1);
+    robot.vx-=lateral*lateralX*lateralDamp;robot.vy-=lateral*lateralY*lateralDamp;
+    const drag=Math.pow(.985,dt*60);robot.vx*=drag;robot.vy*=drag;robot.omega*=Math.pow(.965,dt*60);
+    const cap=p.maxSpeed*1.65;const current=Math.hypot(robot.vx,robot.vy);if(current>cap){robot.vx*=cap/current;robot.vy*=cap/current;}
+    const oldX=robot.x,oldY=robot.y;
+    robot.x+=robot.vx*dt;robot.y+=robot.vy*dt;robot.angle=normalizeAngle(robot.angle+robot.omega*dt);
+    if(robot.escape){
+      if(robot.escape.phase==='reverse'){
+        const movedForward=(robot.x-oldX)*forwardX+(robot.y-oldY)*forwardY;
+        robot.escape.remaining-=Math.max(0,-movedForward);
+        if(robot.escape.remaining<=0){robot.escape.phase='turn';robot.vx*=.18;robot.vy*=.18;robot.omega=0;}
+      }else{
+        robot.escape.turned+=Math.abs(robot.omega*dt);
+        if(robot.escape.turned>=robot.escape.targetAngle)robot.escape=null;
+      }
+    }
+  }
+  function resolveCollision(a,b){
+    const dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy),minDist=(a.length+b.length)*.49;
+    if(dist<=0||dist>=minDist)return;
+    const nx=dx/dist,ny=dy/dist,overlap=minDist-dist;const pa=physics(a.id),pb=physics(b.id),total=pa.weight+pb.weight;
+    a.x-=nx*overlap*(pb.weight/total);a.y-=ny*overlap*(pb.weight/total);b.x+=nx*overlap*(pa.weight/total);b.y+=ny*overlap*(pa.weight/total);
+    const rel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+    const facingA=Math.max(0,Math.cos(normalizeAngle(Math.atan2(dy,dx)-a.angle)));
+    const facingB=Math.max(0,Math.cos(normalizeAngle(Math.atan2(-dy,-dx)-b.angle)));
+    const cfgA=configs[a.id],cfgB=configs[b.id];
+    const attackA=Math.max(0,a.driveThrottle)*pa.push*(.45+.95*facingA)*(cfgA.attackPower/100);
+    const attackB=Math.max(0,b.driveThrottle)*pb.push*(.45+.95*facingB)*(cfgB.attackPower/100);
+    const baseImpact=Math.max(0,-rel)*.68+16;
+    a.vx-=nx*baseImpact*(pb.weight/total);a.vy-=ny*baseImpact*(pb.weight/total);
+    b.vx+=nx*baseImpact*(pa.weight/total);b.vy+=ny*baseImpact*(pa.weight/total);
+    const netAttack=attackA-attackB;
+    if(netAttack>0){
+      const shove=netAttack*13.5;
+      b.vx+=nx*shove/pb.weight;b.vy+=ny*shove/pb.weight;
+      a.vx-=nx*shove*.10/pa.weight;a.vy-=ny*shove*.10/pa.weight;
+    }else if(netAttack<0){
+      const shove=-netAttack*13.5;
+      a.vx-=nx*shove/pa.weight;a.vy-=ny*shove/pa.weight;
+      b.vx+=nx*shove*.10/pb.weight;b.vy+=ny*shove*.10/pb.weight;
+    }
+    if(facingA>.72&&a.driveThrottle>.35)a.omega*=.58;
+    if(facingB>.72&&b.driveThrottle>.35)b.omega*=.58;
+  }
+  function checkOut(){
+    robots.forEach(r=>{const d=Math.hypot(r.x-ring.x,r.y-ring.y);if(d>ring.radius+ROBOT_RADIUS*.48)r.out=true;});
+    if(robots[0].out||robots[1].out)finishRound();
+  }
+  function finishRound(){
+    if(roundOver)return;roundOver=true;running=false;
+    if(robots[0].out&&robots[1].out){showMessage('Ronda empatada','Los dos robots salieron. La ronda se repetirá sin sumar punto.',0);setTimeout(prepareRound,1900);return;}
+    const winner=robots[0].out?1:0;scores[winner]++;roundWinners.push(winner);roundRecords.push({winner,time:elapsed});roundNumber++;
+    if(roundNumber>=TOTAL_ROUNDS){
+      tournamentOver=true;
+      let champion=scores[0]>scores[1]?0:scores[1]>scores[0]?1:-1;
+      let tieText='';
+      if(champion<0){
+        const victoryTimes=[0,0];
+        roundRecords.forEach(r=>victoryTimes[r.winner]+=r.time);
+        champion=victoryTimes[0]<=victoryTimes[1]?0:1;
+        tieText=` Empate 2 — 2: desempate por menor tiempo acumulado de victoria (${victoryTimes[0].toFixed(1).replace('.',',')} s contra ${victoryTimes[1].toFixed(1).replace('.',',')} s).`;
+      }
+      document.getElementById('startBtn').textContent='Nuevo torneo';
+      showMessage(`🏆 ${configs[champion].name} es campeón`,`Resultado final: ${scores[0]} — ${scores[1]}.${tieText} Se completaron las cuatro posiciones de salida.`,0);
+    }else{
+      document.getElementById('startBtn').textContent=`Iniciar ronda ${roundNumber+1}`;
+      showMessage(`${configs[winner].name} gana la ronda`,`Marcador ${scores[0]} — ${scores[1]}. La siguiente salida será: ${currentScenario().name}.`,2100);
+    }
+    updateTournamentHud();
+  }
+
+  function updateTournamentHud(){
+    document.getElementById('score0').textContent=scores[0];document.getElementById('score1').textContent=scores[1];
+    document.getElementById('roundLabel').textContent=tournamentOver?'Torneo finalizado':`Ronda ${Math.min(roundNumber+1,TOTAL_ROUNDS)} de ${TOTAL_ROUNDS} · ${currentScenario().name}`;
+    document.getElementById('roundDots').innerHTML=Array.from({length:TOTAL_ROUNDS},(_,i)=>`<span class="dot ${roundWinners[i]===0?'r1':roundWinners[i]===1?'r2':''}"></span>`).join('');
+  }
+  function updateSensorLamps(){
+    const s=robots[editing].sensors;['lampEnemyLeft','lampEnemyCenter','lampEnemyRight'].forEach((id,i)=>document.getElementById(id).classList.toggle('active',s.enemy[i]));
+    ['lampLineLeft','lampLineRight'].forEach((id,i)=>document.getElementById(id).classList.toggle('active',s.line[i]));
+  }
+  function sensorText(r){
+    const e=[];if(r.sensors.enemy[0])e.push('enemigo-I');if(r.sensors.enemy[1])e.push('enemigo-C');if(r.sensors.enemy[2])e.push('enemigo-D');if(r.sensors.line[0])e.push('línea-I');if(r.sensors.line[1])e.push('línea-D');return e.length?e.join(' · '):'sin detección';
+  }
+  function updateHud(){
+    robots.forEach((r,i)=>{document.getElementById('hudSensors'+i).textContent='Sensores: '+sensorText(r);document.getElementById('hudAction'+i).textContent=r.action;});
+    document.getElementById('timer').textContent=elapsed.toFixed(1).replace('.',',')+' s';updateSensorLamps();
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const bg=ctx.createRadialGradient(ring.x,ring.y,40,ring.x,ring.y,540);bg.addColorStop(0,'#152738');bg.addColorStop(1,'#03070d');ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.save();ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=38;ctx.beginPath();ctx.arc(ring.x,ring.y,ring.radius+9,0,Math.PI*2);ctx.fillStyle='#000';ctx.fill();ctx.restore();
+    ctx.beginPath();ctx.arc(ring.x,ring.y,ring.radius,0,Math.PI*2);ctx.fillStyle='#f3f1e8';ctx.fill();
+    ctx.beginPath();ctx.arc(ring.x,ring.y,ring.radius-ring.lineWidth,0,Math.PI*2);ctx.fillStyle='#d9d7cf';ctx.fill();
+    ctx.strokeStyle='rgba(20,30,35,.12)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ring.x-ring.radius+32,ring.y);ctx.lineTo(ring.x+ring.radius-32,ring.y);ctx.stroke();
+    ctx.beginPath();ctx.arc(ring.x,ring.y,39,0,Math.PI*2);ctx.strokeStyle='rgba(20,30,35,.24)';ctx.lineWidth=2;ctx.stroke();
+    if(document.getElementById('showSensors').checked)robots.forEach((r,i)=>drawSensors(r,i));
+    robots.forEach((r,i)=>drawRobot(r,i));
+  }
+  function drawSensors(r,i){
+    const col=colors[i];ctx.save();ctx.lineWidth=2;
+    ENEMY_SENSOR_ANGLES.forEach((offset,k)=>{
+      const a=r.angle+offset;
+      ctx.beginPath();ctx.moveTo(r.x,r.y);ctx.arc(r.x,r.y,ENEMY_SENSOR_RANGE,a-ENEMY_SENSOR_HALF_WIDTH,a+ENEMY_SENSOR_HALF_WIDTH);ctx.closePath();
+      ctx.fillStyle=r.sensors.enemy[k]?'rgba(255,64,88,.16)':(i===0?'rgba(69,230,177,.055)':'rgba(255,183,75,.055)');ctx.fill();
+      ctx.globalAlpha=.72;ctx.beginPath();ctx.moveTo(r.x,r.y);ctx.lineTo(r.x+Math.cos(a)*ENEMY_SENSOR_RANGE,r.y+Math.sin(a)*ENEMY_SENSOR_RANGE);ctx.strokeStyle=r.sensors.enemy[k]?'#ff4058':col.main;ctx.setLineDash(r.sensors.enemy[k]?[]:[7,8]);ctx.stroke();ctx.globalAlpha=1;
+    });ctx.setLineDash([]);
+    const pts=[worldPoint(r,r.length*.49,-r.width*.34),worldPoint(r,r.length*.49,r.width*.34)];
+    pts.forEach((p,k)=>{ctx.beginPath();ctx.arc(p.x,p.y,6,0,Math.PI*2);ctx.fillStyle=r.sensors.line[k]?'#ffe35b':'#151b1e';ctx.fill();ctx.strokeStyle='#fff';ctx.globalAlpha=.9;ctx.stroke();});ctx.restore();
+  }
+  function drawRobot(r,i){
+    const c=colors[i],cfg=configs[i];ctx.save();ctx.translate(r.x,r.y);ctx.rotate(r.angle);
+    ctx.shadowColor='rgba(0,0,0,.48)';ctx.shadowBlur=14;ctx.shadowOffsetY=7;
+    ctx.fillStyle='#101820';roundedRect(-r.length/2,-r.width/2,r.length,r.width,8);ctx.fill();
+    ctx.shadowColor='transparent';ctx.fillStyle=c.dark;roundedRect(-r.length*.36,-r.width*.42,r.length*.68,r.width*.84,6);ctx.fill();
+    ctx.fillStyle=c.main;roundedRect(-r.length*.23,-r.width*.34,r.length*.47,r.width*.68,5);ctx.fill();
+    ctx.fillStyle='#080b0e';ctx.fillRect(-r.length*.32,-r.width*.58,r.length*.44,8);ctx.fillRect(-r.length*.32,r.width*.58-8,r.length*.44,8);
+    drawRamp(cfg.ramp.id,r,c);
+    ctx.fillStyle='#041219';ctx.font='900 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),-4,0);
+    ctx.restore();
+    ctx.save();ctx.font='800 13px system-ui';ctx.textAlign='center';ctx.fillStyle='#071019';ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=3;ctx.strokeText(cfg.name,r.x,r.y-56);ctx.fillText(cfg.name,r.x,r.y-56);ctx.restore();
+  }
+  function drawRamp(id,r,c){
+    const x=r.length*.08,front=r.length*.70;ctx.fillStyle=c.light;ctx.beginPath();
+    if(id==='plana'){ctx.moveTo(x,-r.width*.37);ctx.lineTo(front,-r.width*.32);ctx.lineTo(front,r.width*.32);ctx.lineTo(x,r.width*.37);}
+    else if(id==='cuna'){ctx.moveTo(x,-r.width*.39);ctx.lineTo(front,0);ctx.lineTo(x,r.width*.39);}
+    else if(id==='larga'){ctx.moveTo(x,-r.width*.36);ctx.lineTo(front+22,-r.width*.14);ctx.lineTo(front+22,r.width*.14);ctx.lineTo(x,r.width*.36);}
+    else if(id==='doble'){ctx.moveTo(x,-r.width*.4);ctx.lineTo(front,-r.width*.28);ctx.lineTo(front-7,0);ctx.lineTo(front,r.width*.28);ctx.lineTo(x,r.width*.4);}
+    else{ctx.moveTo(x,-r.width*.34);ctx.lineTo(front+19,0);ctx.lineTo(x,r.width*.34);}
+    ctx.closePath();ctx.fill();
+  }
+  function roundedRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+
+  function frame(now){
+    const dt=Math.min(.025,(now-lastTime)/1000||0);lastTime=now;
+    const authority=!online.enabled||isHost();
+    if(authority&&running&&!roundOver){
+      elapsed+=dt;
+      const steps=Math.max(1,Math.ceil(dt/.008));const sub=dt/steps;
+      for(let s=0;s<steps;s++){
+        const commands=robots.map((r,i)=>autonomousCommand(r,robots[1-i],sub));
+        robots.forEach((r,i)=>integrateRobot(r,commands[i],sub));resolveCollision(robots[0],robots[1]);checkOut();if(roundOver)break;
+      }
+    }else if(authority)robots.forEach((r,i)=>readSensors(r,robots[1-i]));
+    if(isHost())sendState(false);
+    updateHud();draw();requestAnimationFrame(frame);
+  }
+
+  document.getElementById('enterBtn').addEventListener('click',()=>document.getElementById('welcome').classList.add('hidden'));
+  window.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!document.getElementById('welcome').classList.contains('hidden')){e.preventDefault();document.getElementById('welcome').classList.add('hidden');}});
+  document.getElementById('prepareBtn').addEventListener('click',prepareRound);
+  document.getElementById('startBtn').addEventListener('click',startRound);
+  document.getElementById('resetBtn').addEventListener('click',resetTournament);
+  document.getElementById('createRoomBtn').addEventListener('click',createRoom);
+  document.getElementById('joinRoomBtn').addEventListener('click',joinRoom);
+  document.getElementById('localModeBtn').addEventListener('click',()=>disconnectOnline());
+  document.getElementById('leaveRoomBtn').addEventListener('click',()=>disconnectOnline());
+  document.getElementById('roomCodeInput').addEventListener('input',e=>e.target.value=sanitizeRoom(e.target.value));
+  window.addEventListener('beforeunload',()=>{if(online.client&&online.channel)online.client.removeChannel(online.channel);});
+  buildUI();resetPositions();updateOnlineControls();requestAnimationFrame(frame);showMessage('Sumo autónomo local o en línea','Crea una sala para programar el Robot 1 desde este equipo y comparte el código con quien programará el Robot 2.',3200,true);
+})();
+</script>
+</body>
+</html>
